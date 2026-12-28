@@ -99,10 +99,20 @@ class ArcadeTest(unittest.TestCase):
             self.lib.launch("puzzle", confirm=False)
 
     def test_launch_wait_records_session_real_script(self):
-        self.lib.scan_and_add(self.root)
-        res = self.lib.launch("puzzle", confirm=True, wait=True)
+        # 真脚本启动须用本机原生脚本：Windows 上 bash.exe 多为无发行版的 WSL
+        # 启动器，.sh 会以 1 退出；改用 .bat 真跑，.sh 预览另有测试覆盖。
+        if os.name == "nt":
+            bat_dir = self.root / "BatchQuest"; bat_dir.mkdir()
+            bat = bat_dir / "batch.bat"
+            bat.write_bytes(b"@echo off\r\nexit /b 0\r\n")
+            self.lib.add_game(bat, name="batchquest")
+            key = "batchquest"
+        else:
+            self.lib.scan_and_add(self.root)
+            key = "puzzle"
+        res = self.lib.launch(key, confirm=True, wait=True)
         self.assertEqual(res["returncode"], 0)
-        g = self.lib.get("puzzle")
+        g = self.lib.get(key)
         self.assertEqual(g.launch_count, 1)
         self.assertIsNotNone(g.last_played)
         self.assertGreaterEqual(g.playtime_seconds, 0)
