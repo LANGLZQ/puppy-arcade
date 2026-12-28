@@ -1,0 +1,6 @@
+[project]
+name = "puppy-arcade"
+version = "1.0.0"
+description = "小狗游戏厅：本地游戏库扫描、分类标签、收藏、时长与启动管理（无广告，只管理自有游戏）"
+requires-python = ">=3.9"
+dependencies = []
